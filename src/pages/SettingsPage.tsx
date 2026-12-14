@@ -1,18 +1,16 @@
 import { useState } from 'react'
-import { changePin, signOut } from '../lib/auth'
 import { useSession } from '../lib/session'
 import { useSettings } from '../lib/settings'
 
 export default function SettingsPage() {
-  const { who, setWho, session } = useSession()
+  const { who, setWho, logout, changePin } = useSession()
   const { data } = useSettings()
   const [cur, setCur] = useState('')
   const [next, setNext] = useState('')
   const [msg, setMsg] = useState('')
-  const username = session?.user.email?.split('@')[0] ?? ''
 
   async function doChange() {
-    const r = await changePin(username, cur, next)
+    const r = await changePin(cur, next)
     setMsg(r.error ?? 'PIN cambiado ✅')
     if (!r.error) { setCur(''); setNext('') }
   }
@@ -41,7 +39,7 @@ export default function SettingsPage() {
 
       <button
         className="btn btn-ghost"
-        onClick={async () => { setWho(null); await signOut() }}
+        onClick={logout}
       >
         Cerrar sesión
       </button>

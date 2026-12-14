@@ -1,7 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { configured } from './lib/supabase'
 import { useSession } from './lib/session'
-import { useRealtimeSync } from './lib/settings'
 import Login from './pages/Login'
 import WhoAreYou from './pages/WhoAreYou'
 import Layout from './components/Layout'
@@ -10,7 +8,6 @@ import SettingsPage from './pages/SettingsPage'
 
 function Authed() {
   const { who } = useSession()
-  useRealtimeSync()
   if (!who) return <WhoAreYou />
   return (
     <Routes>
@@ -26,15 +23,6 @@ function Authed() {
 }
 
 export default function App() {
-  const { session, loading } = useSession()
-  if (!configured) {
-    return (
-      <div className="p-6 text-lg">
-        <b>Falta configurar Supabase.</b> Define <code>VITE_SUPABASE_URL</code> y{' '}
-        <code>VITE_SUPABASE_ANON_KEY</code> (ver <code>.env.example</code>).
-      </div>
-    )
-  }
-  if (loading) return <div className="grid h-full place-items-center text-lg">Cargando…</div>
-  return session ? <Authed /> : <Login />
+  const { authed } = useSession()
+  return authed ? <Authed /> : <Login />
 }

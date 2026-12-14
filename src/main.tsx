@@ -8,7 +8,18 @@ import { SessionProvider } from './lib/session'
 import App from './App'
 
 registerSW({ immediate: true })
-const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, retry: 1 } } })
+const qc = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5_000,
+      retry: 1,
+      // "Tiempo real": se actualiza solo cada 10 s mientras la app está visible, y al volver a abrirla.
+      refetchInterval: 10_000,
+      refetchOnWindowFocus: true,
+      refetchOnReconnect: true,
+    },
+  },
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

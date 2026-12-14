@@ -1,16 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { lockRemainingMs, signIn } from '../lib/auth'
+import { useSession } from '../lib/session'
 
 export default function Login() {
+  const { login } = useSession()
   const [user, setUser] = useState('')
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [lockMs, setLockMs] = useState(lockRemainingMs())
+  const [lockMs, setLockMs] = useState(0)
 
   useEffect(() => {
     if (lockMs <= 0) return
-    const t = setInterval(() => setLockMs(lockRemainingMs()), 1000)
+    const t = setInterval(() => setLockMs((m) => Math.max(0, m - 1000)), 1000)
     return () => clearInterval(t)
   }, [lockMs])
 
@@ -18,12 +19,12 @@ export default function Login() {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const r = await signIn(user, pin)
+    const r = await login(user, pin)
     setBusy(false)
     if (r.error) {
       setError(r.error)
       setPin('')
-      setLockMs(lockRemainingMs())
+      if (r.retryAfterSec) setLockMs(r.retryAfterSec * 1000)
     }
   }
 
