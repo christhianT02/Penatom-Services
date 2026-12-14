@@ -4,6 +4,7 @@ import { useDashboard, usePay, type Debtor } from '../lib/dashboard'
 import { formatCents, formatDate } from '../lib/format'
 import { useSession } from '../lib/session'
 import { REASON_NAMES, useDeleteTrip } from '../lib/trips'
+import WhatsAppButton from '../components/WhatsAppButton'
 
 function Stat({ label, value, dark }: { label: string; value: string; dark?: boolean }) {
   return (
@@ -83,6 +84,7 @@ function DebtorCard({ d }: { d: Debtor }) {
             </div>
           ))}
           {error && <p className="text-center text-sm text-red-600">{error}</p>}
+          <WhatsAppButton customerId={d.customer_id} name={d.name} phone={d.phone} lines={d.items} />
           <button className="btn btn-dark" disabled={pay.isPending} onClick={payAll}>
             Cobrar todo · {formatCents(d.total_cents)}
           </button>

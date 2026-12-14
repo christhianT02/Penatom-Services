@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 
 export type Settings = {
@@ -13,4 +13,12 @@ export type Settings = {
 
 export function useSettings() {
   return useQuery({ queryKey: ['settings'], queryFn: () => api<Settings>('/settings') })
+}
+
+export function useSaveSettings() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (patch: Partial<Omit<Settings, 'id'>>) => api<Settings>('/settings', { method: 'PATCH', body: patch }),
+    onSuccess: (s) => qc.setQueryData(['settings'], s),
+  })
 }

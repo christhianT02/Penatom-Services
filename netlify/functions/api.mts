@@ -75,6 +75,41 @@ async function changePin(req: Request, session: TokenPayload) {
   return json({ token: createToken(session.u, upd.ver) })
 }
 
+async function patchSettings(req: Request) {
+  const b = (await req.json().catch(() => ({}))) as Record<string, unknown>
+  const cents = (v: unknown) => (v === undefined ? null : v)
+  const names = b.partner_names
+  if (names !== undefined) {
+    if (!Array.isArray(names) || names.length < 1 || names.length > 6 || names.some((n) => typeof n !== 'string' || !n.trim() || n.length > 60)) {
+      return err('Los nombres de los socios no son válidos.')
+    }
+  }
+  const tpl = b.whatsapp_template
+  if (tpl !== undefined && (typeof tpl !== 'string' || !tpl.trim() || tpl.length > 2000)) return err('La plantilla no es válida.')
+  const keys = ['default_salida_cents', 'default_ingreso_cents', 'default_libre_cents', 'default_otro_cents'] as const
+  for (const k of keys) {
+    const v = b[k]
+    if (v !== undefined && !(Number.isInteger(v) && (v as number) >= 0 && (v as number) < 10_000_000)) return err('Un valor por defecto no es válido.')
+  }
+  await db.sql`INSERT INTO settings (id) VALUES (true) ON CONFLICT DO NOTHING`
+  const r = await db.pool.query(
+    `UPDATE settings SET
+       partner_names = coalesce($1::text[], partner_names),
+       default_salida_cents = coalesce($2::int, default_salida_cents),
+       default_ingreso_cents = coalesce($3::int, default_ingreso_cents),
+       default_libre_cents = coalesce($4::int, default_libre_cents),
+       default_otro_cents = coalesce($5::int, default_otro_cents),
+       whatsapp_template = coalesce($6::text, whatsapp_template)
+     RETURNING *`,
+    [
+      names === undefined ? null : (names as string[]).map((n) => n.trim()),
+      cents(b.default_salida_cents), cents(b.default_ingreso_cents), cents(b.default_libre_cents), cents(b.default_otro_cents),
+      tpl === undefined ? null : (tpl as string),
+    ],
+  )
+  return json(r.rows[0])
+}
+
 async function getSettings() {
   await db.sql`INSERT INTO settings (id) VALUES (true) ON CONFLICT DO NOTHING`
   const [s] = await db.sql`SELECT * FROM settings`
@@ -93,6 +128,7 @@ export default async (req: Request) => {
     if (path === '/me' && req.method === 'GET') return json({ username: session.u })
     if (path === '/change-pin' && req.method === 'POST') return await changePin(req, session)
     if (path === '/settings' && req.method === 'GET') return await getSettings()
+    if (path === '/settings' && req.method === 'PATCH') return await patchSettings(req)
 
     const r = (await customersRoute(req, path)) ?? (await tripsRoute(req, path)) ?? (await dashboardRoute(req, path))
     if (r) return r

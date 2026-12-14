@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import CustomerForm from '../components/CustomerForm'
 import { useCustomer } from '../lib/customers'
+import WhatsAppButton from '../components/WhatsAppButton'
 import { formatCents, formatDate, REASON_LABEL } from '../lib/format'
 
 export default function CustomerDetail() {
@@ -39,6 +40,15 @@ export default function CustomerDetail() {
           <div className="text-2xl font-extrabold">{formatCents(c.paid_cents)}</div>
         </div>
       </div>
+
+      {c.pending_cents > 0 && (
+        <WhatsAppButton
+          customerId={c.id}
+          name={c.name}
+          phone={c.phone}
+          lines={trips.filter((t) => t.status === 'pendiente').map((t) => ({ trip_date: t.trip_date, reason: t.reason, custom_reason: t.custom_reason, share_cents: t.share_cents }))}
+        />
+      )}
 
       <h2 className="px-1 pt-2 text-lg font-extrabold">Historial de viajes</h2>
       {trips.length === 0 && <p className="rounded-2xl bg-white p-5 text-center text-gray-500">Sin viajes todavía.</p>}
