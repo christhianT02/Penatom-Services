@@ -14,18 +14,29 @@ const LOCK_MINUTES = 15
 const json = (data: unknown, status = 200) => Response.json(data, { status })
 const err = (message: string, status = 400, extra: object = {}) => json({ error: message, ...extra }, status)
 
-type AuthRow = { username: string; pin_hash: string; ver: number; fails: number; locked_until: string | null }
+type AuthRow = { username: string; pin_hash: string; ver: number; fails: number; locked_until: string | null; reset_id: string | null }
 
 async function getAuthRow(): Promise<AuthRow | null> {
-  const [row] = await db.sql<AuthRow>`SELECT username, pin_hash, ver, fails, locked_until FROM app_auth`
-  if (row) return row
-  // Primera vez: crear la cuenta a partir de las variables INITIAL_USERNAME / INITIAL_PIN
-  const u = normalizeUsername(Netlify.env.get('INITIAL_USERNAME') ?? '')
-  const p = Netlify.env.get('INITIAL_PIN') ?? ''
-  if (!u || !isValidPin(p)) return null
-  await db.sql`INSERT INTO app_auth (username, pin_hash) VALUES (${u}, ${hashPin(p)}) ON CONFLICT DO NOTHING`
-  const [created] = await db.sql<AuthRow>`SELECT username, pin_hash, ver, fails, locked_until FROM app_auth`
-  return created ?? null
+  let [row] = await db.sql<AuthRow>`SELECT username, pin_hash, ver, fails, locked_until, reset_id FROM app_auth`
+  if (!row) {
+    // Primera vez: crear la cuenta a partir de las variables INITIAL_USERNAME / INITIAL_PIN
+    const u = normalizeUsername(Netlify.env.get('INITIAL_USERNAME') ?? '')
+    const p = Netlify.env.get('INITIAL_PIN') ?? ''
+    if (!u || !isValidPin(p)) return null
+    await db.sql`INSERT INTO app_auth (username, pin_hash) VALUES (${u}, ${hashPin(p)}) ON CONFLICT DO NOTHING`
+    ;[row] = await db.sql<AuthRow>`SELECT username, pin_hash, ver, fails, locked_until, reset_id FROM app_auth`
+    if (!row) return null
+  }
+  // Recuperación de PIN olvidado: si en Netlify se definen RESET_PIN y RESET_ID (un texto nuevo cada vez),
+  // el PIN se restablece una sola vez por cada RESET_ID distinto, y se quita cualquier bloqueo.
+  const resetPin = Netlify.env.get('RESET_PIN') ?? ''
+  const resetId = (Netlify.env.get('RESET_ID') ?? '').trim()
+  if (resetId && isValidPin(resetPin) && row.reset_id !== resetId) {
+    ;[row] = await db.sql<AuthRow>`
+      UPDATE app_auth SET pin_hash = ${hashPin(resetPin)}, ver = ver + 1, fails = 0, locked_until = NULL, reset_id = ${resetId}
+      RETURNING username, pin_hash, ver, fails, locked_until, reset_id`
+  }
+  return row
 }
 
 async function authenticate(req: Request): Promise<TokenPayload | null> {

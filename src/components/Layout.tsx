@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 
 const tabs = [
@@ -7,12 +8,33 @@ const tabs = [
   { to: '/ajustes', label: 'Ajustes', icon: '⚙️' },
 ]
 
+function useOnline() {
+  const [on, setOn] = useState(navigator.onLine)
+  useEffect(() => {
+    const up = () => setOn(true)
+    const down = () => setOn(false)
+    window.addEventListener('online', up)
+    window.addEventListener('offline', down)
+    return () => {
+      window.removeEventListener('online', up)
+      window.removeEventListener('offline', down)
+    }
+  }, [])
+  return on
+}
+
 export default function Layout() {
+  const online = useOnline()
   return (
     <div className="mx-auto flex h-full max-w-md flex-col bg-silver-2">
       <header className="bg-ink px-5 pb-3 pt-[max(env(safe-area-inset-top),0.75rem)] text-taxi">
         <div className="text-xl font-extrabold tracking-tight">🚕 PeñaTom Service</div>
       </header>
+      {!online && (
+        <div className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">
+          Sin conexión: no se puede registrar ni cobrar hasta que vuelva el internet.
+        </div>
+      )}
       <main className="flex-1 overflow-y-auto p-4">
         <Outlet />
       </main>
