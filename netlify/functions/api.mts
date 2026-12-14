@@ -1,6 +1,7 @@
 import type { Config } from '@netlify/functions'
 import { db } from '../lib/db.ts'
 import { customersRoute } from '../lib/customers.ts'
+import { tripsRoute } from '../lib/trips.ts'
 import {
   createToken, hashPin, isValidPin, normalizeUsername, readToken, verifyPin,
   type TokenPayload,
@@ -92,7 +93,7 @@ export default async (req: Request) => {
     if (path === '/change-pin' && req.method === 'POST') return await changePin(req, session)
     if (path === '/settings' && req.method === 'GET') return await getSettings()
 
-    const r = await customersRoute(req, path)
+    const r = (await customersRoute(req, path)) ?? (await tripsRoute(req, path))
     if (r) return r
 
     return err('No encontrado', 404)
