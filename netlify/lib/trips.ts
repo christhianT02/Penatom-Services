@@ -61,7 +61,11 @@ async function withTx<T>(fn: (q: Q) => Promise<T>): Promise<T> {
   }
 }
 
-async function loadTrips(id: string | null, limit: number) {
+type Filters = { from?: string | null; to?: string | null; customer?: string | null; reason?: string | null; status?: string | null }
+
+async function loadTrips(id: string | null, limit: number, f: Filters = {}) {
+  const from = f.from ?? null, to = f.to ?? null, customer = f.customer ?? null
+  const reason = f.reason ?? null, status = f.status ?? null
   return db.sql`
     SELECT t.id, to_char(t.trip_date, 'YYYY-MM-DD') AS trip_date, to_char(t.trip_time, 'HH24:MI') AS trip_time,
            t.reason, t.custom_reason, t.total_cents, t.note, t.created_by, t.linked_trip_id, t.created_at,
@@ -73,6 +77,14 @@ async function loadTrips(id: string | null, limit: number) {
     LEFT JOIN trip_passengers tp ON tp.trip_id = t.id
     LEFT JOIN customers c ON c.id = tp.customer_id
     WHERE (${id}::uuid IS NULL OR t.id = ${id}::uuid)
+      AND (${from}::date IS NULL OR t.trip_date >= ${from}::date)
+      AND (${to}::date IS NULL OR t.trip_date <= ${to}::date)
+      AND (${reason}::text IS NULL OR t.reason::text = ${reason}::text)
+      AND ((${customer}::uuid IS NULL AND ${status}::text IS NULL) OR EXISTS (
+            SELECT 1 FROM trip_passengers x
+            WHERE x.trip_id = t.id
+              AND (${customer}::uuid IS NULL OR x.customer_id = ${customer}::uuid)
+              AND (${status}::text IS NULL OR x.status::text = ${status}::text)))
     GROUP BY t.id
     ORDER BY t.trip_date DESC, t.trip_time DESC NULLS LAST, t.created_at DESC
     LIMIT ${limit}`
@@ -117,8 +129,18 @@ export async function tripsRoute(req: Request, path: string): Promise<Response |
 
   try {
     if (!id && req.method === 'GET') {
-      const limit = Math.min(Number(new URL(req.url).searchParams.get('limit')) || 50, 500)
-      return json(await loadTrips(null, limit))
+      const sp = new URL(req.url).searchParams
+      const limit = Math.min(Number(sp.get('limit')) || 50, 500)
+      const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(sp.get(k) ?? '') ? sp.get(k) : null)
+      const customer = sp.get('customer')
+      const reason = sp.get('reason')
+      const status = sp.get('status')
+      if (customer && !isUuid(customer)) return err('Cliente no válido')
+      return json(await loadTrips(null, limit, {
+        from: date('from'), to: date('to'), customer: customer || null,
+        reason: reason && REASONS.includes(reason) ? reason : null,
+        status: status === 'pendiente' || status === 'pagado' ? status : null,
+      }))
     }
 
     if (!id && req.method === 'POST') {

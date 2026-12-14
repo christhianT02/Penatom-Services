@@ -49,8 +49,13 @@ export const REASON_NAMES: Record<Reason, string> = {
   otro: 'Otro',
 }
 
-export const useTrips = (limit = 50) =>
-  useQuery({ queryKey: ['trips', limit], queryFn: () => api<Trip[]>(`/trips?limit=${limit}`) })
+export type TripFilters = { from?: string; to?: string; customer?: string; reason?: string; status?: string; limit?: number }
+
+export const useTrips = (f: TripFilters = {}) => {
+  const sp = new URLSearchParams()
+  for (const [k, v] of Object.entries({ limit: 50, ...f })) if (v) sp.set(k, String(v))
+  return useQuery({ queryKey: ['trips', sp.toString()], queryFn: () => api<Trip[]>(`/trips?${sp}`), placeholderData: (p) => p })
+}
 
 export const useTrip = (id: string | undefined) =>
   useQuery({ queryKey: ['trip', id], queryFn: () => api<Trip>(`/trips/${id}`), enabled: Boolean(id) })
@@ -60,9 +65,10 @@ export const useCustomReasons = () =>
 
 function useInvalidateAll() {
   const qc = useQueryClient()
-  return () => {
-    for (const k of ['trips', 'trip', 'customers', 'customer', 'custom-reasons']) qc.invalidateQueries({ queryKey: [k] })
-  }
+  return () =>
+    Promise.all(
+      ['trips', 'trip', 'customers', 'customer', 'custom-reasons', 'dashboard'].map((k) => qc.invalidateQueries({ queryKey: [k] })),
+    )
 }
 
 export function useSaveTrip() {

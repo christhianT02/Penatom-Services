@@ -51,6 +51,7 @@ export function useSaveCustomer() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['customers'] })
       qc.invalidateQueries({ queryKey: ['customer'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
   })
 }
