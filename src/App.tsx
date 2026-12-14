@@ -5,6 +5,8 @@ import WhoAreYou from './pages/WhoAreYou'
 import Layout from './components/Layout'
 import Placeholder from './pages/Placeholder'
 import SettingsPage from './pages/SettingsPage'
+import Customers from './pages/Customers'
+import CustomerDetail from './pages/CustomerDetail'
 
 function Authed() {
   const { who } = useSession()
@@ -14,7 +16,8 @@ function Authed() {
       <Route element={<Layout />}>
         <Route index element={<Placeholder title="Inicio" phase="Fase 4" />} />
         <Route path="historial" element={<Placeholder title="Historial" phase="Fase 4" />} />
-        <Route path="clientes" element={<Placeholder title="Clientes" phase="Fase 2" />} />
+        <Route path="clientes" element={<Customers />} />
+        <Route path="clientes/:id" element={<CustomerDetail />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

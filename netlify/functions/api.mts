@@ -1,11 +1,11 @@
 import type { Config } from '@netlify/functions'
-import { getDatabase } from '@netlify/database'
+import { db } from '../lib/db.ts'
+import { customersRoute } from '../lib/customers.ts'
 import {
   createToken, hashPin, isValidPin, normalizeUsername, readToken, verifyPin,
   type TokenPayload,
 } from '../lib/auth.ts'
 
-const db = getDatabase()
 const MAX_FAILS = 5
 const LOCK_MINUTES = 15
 
@@ -91,6 +91,9 @@ export default async (req: Request) => {
     if (path === '/me' && req.method === 'GET') return json({ username: session.u })
     if (path === '/change-pin' && req.method === 'POST') return await changePin(req, session)
     if (path === '/settings' && req.method === 'GET') return await getSettings()
+
+    const r = await customersRoute(req, path)
+    if (r) return r
 
     return err('No encontrado', 404)
   } catch (e) {
