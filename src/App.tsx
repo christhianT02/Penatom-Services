@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useSession } from './lib/session'
+import { useSettings } from './lib/settings'
+import { useEffect } from 'react'
 import Login from './pages/Login'
 import WhoAreYou from './pages/WhoAreYou'
 import Layout from './components/Layout'
@@ -11,7 +13,12 @@ import History from './pages/History'
 import TripForm from './pages/TripForm'
 
 function Authed() {
-  const { who } = useSession()
+  const { who, setWho } = useSession()
+  const { data: settings } = useSettings()
+  // Si un socio fue renombrado o quitado en Ajustes, este celular vuelve a preguntar "¿Quién eres?"
+  useEffect(() => {
+    if (who && settings && !settings.partner_names.includes(who)) setWho(null)
+  }, [who, settings, setWho])
   if (!who) return <WhoAreYou />
   return (
     <Routes>

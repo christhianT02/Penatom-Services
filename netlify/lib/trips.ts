@@ -123,6 +123,32 @@ export async function tripsRoute(req: Request, path: string): Promise<Response |
   if (path === '/custom-reasons' && req.method === 'GET') {
     return json(await db.sql`SELECT id, name, default_cents FROM custom_reasons ORDER BY lower(name)`)
   }
+  const cr = path.match(/^\/custom-reasons\/([^/]+)$/)
+  if (cr) {
+    const rid = cr[1]
+    if (!isUuid(rid)) return err('Motivo no válido', 404)
+    if (req.method === 'PATCH') {
+      const b = (await req.json().catch(() => ({}))) as { name?: string; default_cents?: number }
+      if (b.name !== undefined && (!b.name.trim() || b.name.length > 80)) return err('El nombre no es válido.')
+      if (b.default_cents !== undefined && !isInt(b.default_cents)) return err('El valor no es válido.')
+      try {
+        const [row] = await db.sql`
+          UPDATE custom_reasons SET
+            name = coalesce(${b.name?.trim() ?? null}, name),
+            default_cents = coalesce(${b.default_cents ?? null}::int, default_cents)
+          WHERE id = ${rid} RETURNING id, name, default_cents`
+        return row ? json(row) : err('Motivo no encontrado', 404)
+      } catch (e) {
+        if ((e as { code?: string }).code === '23505') return err('Ya existe un motivo con ese nombre.')
+        throw e
+      }
+    }
+    if (req.method === 'DELETE') {
+      const r = await db.sql`DELETE FROM custom_reasons WHERE id = ${rid} RETURNING id`
+      return r.length ? json({ ok: true }) : err('Motivo no encontrado', 404)
+    }
+    return err('Método no permitido', 405)
+  }
   const m = path.match(/^\/trips(?:\/([^/]+))?$/)
   if (!m) return null
   const id = m[1]
@@ -130,7 +156,7 @@ export async function tripsRoute(req: Request, path: string): Promise<Response |
   try {
     if (!id && req.method === 'GET') {
       const sp = new URL(req.url).searchParams
-      const limit = Math.min(Number(sp.get('limit')) || 50, 500)
+      const limit = Math.min(Number(sp.get('limit')) || 50, 5000)
       const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(sp.get(k) ?? '') ? sp.get(k) : null)
       const customer = sp.get('customer')
       const reason = sp.get('reason')

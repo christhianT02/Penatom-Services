@@ -87,3 +87,20 @@ export function useDeleteTrip() {
     onSuccess: invalidate,
   })
 }
+
+export function useUpdateReason() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: { name?: string; default_cents?: number } }) =>
+      api<CustomReason>(`/custom-reasons/${id}`, { method: 'PATCH', body: data }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['custom-reasons'] }),
+  })
+}
+
+export function useRemoveReason() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api(`/custom-reasons/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['custom-reasons'] }),
+  })
+}

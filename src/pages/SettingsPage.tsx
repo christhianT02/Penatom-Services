@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { useSession } from '../lib/session'
 import { useSaveSettings, useSettings } from '../lib/settings'
 import { buildMessage, DEFAULT_TEMPLATE } from '../lib/whatsapp'
+import DefaultsSection from '../components/settings/DefaultsSection'
+import ReasonsSection from '../components/settings/ReasonsSection'
+import PartnersSection from '../components/settings/PartnersSection'
+import ExportSection from '../components/settings/ExportSection'
 
 const SAMPLE = [
   { trip_date: '2026-12-05', reason: 'salida' as const, custom_reason: null, share_cents: 150 },
@@ -73,7 +77,11 @@ export default function SettingsPage() {
         )}
       </section>
 
+      {data && <DefaultsSection s={data} />}
+      <ReasonsSection />
+      {data && <PartnersSection s={data} />}
       {data && <TemplateEditor current={data.whatsapp_template} />}
+      <ExportSection />
 
       <section className="space-y-3 rounded-2xl bg-white p-4">
         <h2 className="text-lg font-extrabold">Cambiar PIN</h2>
@@ -93,7 +101,6 @@ export default function SettingsPage() {
       >
         Cerrar sesión
       </button>
-      <p className="text-center text-xs text-gray-500">El resto de ajustes llega en la Fase 6.</p>
     </div>
   )
 }
