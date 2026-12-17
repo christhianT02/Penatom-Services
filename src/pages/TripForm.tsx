@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import CustomerPicker, { type Picked } from '../components/CustomerPicker'
+import WhoTag from '../components/WhoTag'
 import { formatCents, parseMoney } from '../lib/format'
 import { useSession } from '../lib/session'
 import { useSettings, type Settings } from '../lib/settings'
@@ -183,6 +184,7 @@ function TripFormInner() {
     <div className="space-y-3 pb-4">
       <Link to="/" className="text-sm font-semibold text-gray-600">← Volver</Link>
       <h1 className="text-2xl font-extrabold">{isEdit ? 'Editar viaje' : 'Nuevo viaje'}</h1>
+      {existing && <WhoTag name={existing.created_by} label="Registrado por" />}
 
       <section className={card}>
         <div className="grid grid-cols-2 gap-3">

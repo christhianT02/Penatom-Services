@@ -66,7 +66,7 @@ export async function customersRoute(req: Request, path: string): Promise<Respon
       SELECT tp.id, tp.status, tp.share_cents, tp.paid_at, tp.paid_by,
              t.id AS trip_id, to_char(t.trip_date, 'YYYY-MM-DD') AS trip_date,
              to_char(t.trip_time, 'HH24:MI') AS trip_time,
-             t.reason, t.custom_reason, t.total_cents,
+             t.reason, t.custom_reason, t.total_cents, t.created_by,
              (SELECT count(*) FROM trip_passengers x WHERE x.trip_id = t.id)::int AS passengers
       FROM trip_passengers tp JOIN trips t ON t.id = tp.trip_id
       WHERE tp.customer_id = ${id}

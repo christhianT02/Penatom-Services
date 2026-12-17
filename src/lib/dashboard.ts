@@ -12,6 +12,7 @@ export type DebtItem = {
   share_cents: number
   total_cents: number
   passengers: number
+  created_by: string
 }
 export type Debtor = {
   customer_id: string

@@ -74,7 +74,10 @@ Los dos ven lo mismo. Los cambios del otro aparecen solos en unos segundos (la p
 | Agregar un cliente | **Clientes → + Nuevo cliente** (o desde el formulario de viaje) |
 | Cambiar los precios por defecto | **Ajustes → Valores por defecto** |
 | Cambiar el texto del WhatsApp | **Ajustes → Mensaje de WhatsApp** |
+| Cambiar el código de un socio (ej. 2JTO) | **Ajustes → Socios y códigos** |
 | Sacar un reporte | **Ajustes → Exportar viajes** (Excel o CSV) |
+
+**Quién hizo cada cosa:** cada viaje muestra la etiqueta de quien lo registró (**2JTO** = Jhon Tomala, **2JPE** = Jimmy Peñaloza) y cada pasajero pagado muestra la de quien cobró. Arriba a la derecha siempre ves tu propio código, para saber con quién está abierta la sesión de ese celular. Los códigos se pueden cambiar en *Ajustes → Socios y códigos*.
 
 **Cómo se reparte un viaje compartido:** el valor total se divide en partes iguales entre los pasajeros. Si no sale exacto, los centavos sobrantes se le suman a los primeros ($10 entre 3 = $3.34, $3.33 y $3.33). Puedes cambiar a mano lo que paga cada uno; la app no te deja guardar si la suma no da el total.
 

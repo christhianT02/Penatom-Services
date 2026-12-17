@@ -1,5 +1,5 @@
 import { useSession } from '../lib/session'
-import { useSettings } from '../lib/settings'
+import { useSettings, whoCode } from '../lib/settings'
 
 export default function WhoAreYou() {
   const { setWho } = useSession()
@@ -17,7 +17,7 @@ export default function WhoAreYou() {
       <div className="space-y-4">
         {data?.partner_names.map((n) => (
           <button key={n} className="btn btn-primary" onClick={() => setWho(n)}>
-            {n}
+            {n} <span className="ml-1 rounded-md bg-ink px-2 py-0.5 text-sm text-taxi">{whoCode(data, n)}</span>
           </button>
         ))}
       </div>

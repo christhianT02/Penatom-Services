@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import TripCard from '../components/TripCard'
+import { WhoLegend } from '../components/WhoTag'
 import { useCustomers } from '../lib/customers'
 import { formatCents } from '../lib/format'
 import { REASON_NAMES, useTrips, type Reason } from '../lib/trips'
@@ -59,6 +60,7 @@ export default function History() {
       <ul className="space-y-2">
         {data?.map((t) => <li key={t.id}><TripCard t={t} /></li>)}
       </ul>
+      <WhoLegend />
     </div>
   )
 }

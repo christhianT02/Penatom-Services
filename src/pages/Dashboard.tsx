@@ -5,6 +5,7 @@ import { formatCents, formatDate } from '../lib/format'
 import { useSession } from '../lib/session'
 import { REASON_NAMES, useDeleteTrip } from '../lib/trips'
 import WhatsAppButton from '../components/WhatsAppButton'
+import WhoTag, { WhoLegend } from '../components/WhoTag'
 
 function Stat({ label, value, dark }: { label: string; value: string; dark?: boolean }) {
   return (
@@ -64,6 +65,7 @@ function DebtorCard({ d }: { d: Debtor }) {
                   <div className="font-bold">
                     {formatDate(it.trip_date)} · {it.reason === 'otro' && it.custom_reason ? it.custom_reason : REASON_NAMES[it.reason]}
                   </div>
+                  <div className="mt-0.5"><WhoTag name={it.created_by} label="Registró" /></div>
                   {it.passengers > 1 && (
                     <div className="text-sm text-gray-500">
                       Compartido: {formatCents(it.total_cents)} entre {it.passengers}
@@ -128,6 +130,7 @@ export default function Dashboard() {
         </>
       )}
 
+      <WhoLegend />
       <div className="sticky bottom-0 pt-2">
         <Link to="/viajes/nuevo" className="btn btn-primary block text-center shadow-lg">+ Nuevo viaje</Link>
       </div>

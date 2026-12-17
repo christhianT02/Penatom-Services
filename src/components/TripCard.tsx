@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatCents, formatDate } from '../lib/format'
 import { tripTitle, type Trip } from '../lib/trips'
+import WhoTag from './WhoTag'
 
 /** Tarjeta de un viaje con sus pasajeros y el estado de pago de cada uno. */
 export default function TripCard({ t }: { t: Trip }) {
@@ -14,7 +15,10 @@ export default function TripCard({ t }: { t: Trip }) {
             {t.trip_time ? ` ${t.trip_time}` : ''}
           </div>
         </div>
-        <div className="text-lg font-extrabold">{formatCents(t.total_cents)}</div>
+        <div className="text-right">
+          <div className="text-lg font-extrabold">{formatCents(t.total_cents)}</div>
+          <WhoTag name={t.created_by} label="Registró" />
+        </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {t.passengers.map((p) => (
@@ -23,6 +27,7 @@ export default function TripCard({ t }: { t: Trip }) {
             className={`rounded-full px-2.5 py-1 text-xs font-bold ${p.status === 'pagado' ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-900'}`}
           >
             {p.name} {formatCents(p.share_cents)}
+            {p.status === 'pagado' && p.paid_by && <span className="ml-1.5"><WhoTag name={p.paid_by} label="cobró" /></span>}
           </span>
         ))}
       </div>

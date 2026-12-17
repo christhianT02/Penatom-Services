@@ -32,7 +32,7 @@ export async function dashboardRoute(req: Request, path: string): Promise<Respon
       await db.pool.query(`
         SELECT tp.id, tp.share_cents, c.id AS customer_id, c.name, c.phone,
                t.id AS trip_id, to_char(t.trip_date, 'YYYY-MM-DD') AS trip_date,
-               to_char(t.trip_time, 'HH24:MI') AS trip_time, t.reason, t.custom_reason, t.total_cents,
+               to_char(t.trip_time, 'HH24:MI') AS trip_time, t.reason, t.custom_reason, t.total_cents, t.created_by,
                (SELECT count(*) FROM trip_passengers x WHERE x.trip_id = t.id)::int AS passengers
         FROM trip_passengers tp
         JOIN customers c ON c.id = tp.customer_id
@@ -53,6 +53,7 @@ export async function dashboardRoute(req: Request, path: string): Promise<Respon
       d.items.push({
         id: r.id, trip_id: r.trip_id, trip_date: r.trip_date, trip_time: r.trip_time, reason: r.reason,
         custom_reason: r.custom_reason, share_cents: r.share_cents, total_cents: r.total_cents, passengers: r.passengers,
+        created_by: r.created_by,
       })
     }
     const debtors = [...byCustomer.values()].sort((a, b) => b.total_cents - a.total_cents)

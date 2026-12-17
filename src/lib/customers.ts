@@ -24,6 +24,7 @@ export type CustomerTrip = {
   reason: 'salida' | 'ingreso' | 'libre' | 'otro'
   custom_reason: string | null
   total_cents: number
+  created_by: string
   passengers: number
 }
 export type CustomerInput = { name: string; phone?: string; note?: string; active?: boolean }

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useSession } from '../lib/session'
+import { useSettings, whoCode } from '../lib/settings'
 
 const tabs = [
   { to: '/', label: 'Inicio', icon: '🏠', end: true },
@@ -25,10 +27,19 @@ function useOnline() {
 
 export default function Layout() {
   const online = useOnline()
+  const { who } = useSession()
+  const { data: settings } = useSettings()
   return (
     <div className="mx-auto flex h-full max-w-md flex-col bg-silver-2">
       <header className="bg-ink px-5 pb-3 pt-[max(env(safe-area-inset-top),0.75rem)] text-taxi">
-        <div className="text-xl font-extrabold tracking-tight">🚕 PeñaTom Service</div>
+        <div className="flex items-center justify-between">
+          <div className="text-xl font-extrabold tracking-tight">🚕 PeñaTom Service</div>
+          {who && (
+            <span className="rounded-md bg-taxi px-2 py-1 text-xs font-extrabold tracking-wide text-ink" title={`Sesión de ${who}`}>
+              {whoCode(settings, who)}
+            </span>
+          )}
+        </div>
       </header>
       {!online && (
         <div className="bg-red-600 px-4 py-2 text-center text-sm font-bold text-white">

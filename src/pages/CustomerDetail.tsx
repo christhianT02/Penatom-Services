@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import CustomerForm from '../components/CustomerForm'
 import { useCustomer } from '../lib/customers'
 import WhatsAppButton from '../components/WhatsAppButton'
+import WhoTag, { WhoLegend } from '../components/WhoTag'
 import { formatCents, formatDate, REASON_LABEL } from '../lib/format'
 
 export default function CustomerDetail() {
@@ -67,10 +68,16 @@ export default function CustomerDetail() {
               <div className={`text-xs font-bold ${t.status === 'pagado' ? 'text-green-700' : 'text-amber-700'}`}>
                 {t.status === 'pagado' ? 'Pagado' : 'Pendiente'}
               </div>
+              <div className="mt-1 flex flex-col items-end gap-0.5">
+                <WhoTag name={t.created_by} label="Registró" />
+                {t.status === 'pagado' && <WhoTag name={t.paid_by} label="Cobró" />}
+              </div>
             </div>
           </li>
         ))}
       </ul>
+
+      <WhoLegend />
 
       {editing && <CustomerForm customer={c} onClose={() => setEditing(false)} />}
     </div>

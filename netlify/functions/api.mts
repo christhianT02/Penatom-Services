@@ -95,6 +95,17 @@ async function patchSettings(req: Request) {
       return err('Los nombres de los socios no son válidos.')
     }
   }
+  // Códigos de los socios (ej. 2JTO): mismo orden y cantidad que los nombres, únicos, de 2 a 6 letras/números.
+  const codes = b.partner_codes
+  if (codes !== undefined || names !== undefined) {
+    if (!Array.isArray(codes) || !Array.isArray(names) || codes.length !== names.length) {
+      return err('Cada socio necesita un código.')
+    }
+    const norm = codes.map((c) => (typeof c === 'string' ? c.trim().toUpperCase() : ''))
+    if (norm.some((c) => !/^[A-Z0-9]{2,6}$/.test(c))) return err('Los códigos deben tener de 2 a 6 letras o números.')
+    if (new Set(norm).size !== norm.length) return err('Los códigos no pueden repetirse.')
+    b.partner_codes = norm
+  }
   const tpl = b.whatsapp_template
   if (tpl !== undefined && (typeof tpl !== 'string' || !tpl.trim() || tpl.length > 2000)) return err('La plantilla no es válida.')
   const keys = ['default_salida_cents', 'default_ingreso_cents', 'default_libre_cents', 'default_otro_cents'] as const
@@ -110,12 +121,14 @@ async function patchSettings(req: Request) {
        default_ingreso_cents = coalesce($3::int, default_ingreso_cents),
        default_libre_cents = coalesce($4::int, default_libre_cents),
        default_otro_cents = coalesce($5::int, default_otro_cents),
-       whatsapp_template = coalesce($6::text, whatsapp_template)
+       whatsapp_template = coalesce($6::text, whatsapp_template),
+       partner_codes = coalesce($7::text[], partner_codes)
      RETURNING *`,
     [
       names === undefined ? null : (names as string[]).map((n) => n.trim()),
       cents(b.default_salida_cents), cents(b.default_ingreso_cents), cents(b.default_libre_cents), cents(b.default_otro_cents),
       tpl === undefined ? null : (tpl as string),
+      b.partner_codes ?? null,
     ],
   )
   return json(r.rows[0])
